@@ -1,0 +1,80 @@
+# =============================================================================
+# SISM - Surface Irrigation Simulation Model
+# Reproducible environment for the thesis-defensible v1.0.0 build.
+#
+#   Create:   conda env create -f environment.yml
+#   Update:   conda env update -f environment.yml --prune
+#   Activate: conda activate sism
+#   Install:  pip install -e ".[dev]"
+#
+# Policy
+# ------
+# * conda-forge only. Mixing `defaults`/`bioconda` is the most common cause of
+#   irreproducible numerical environments.
+# * Exact pins (=) so a rebuild by an examiner in a later year yields the same
+#   numerics. Bump deliberately, re-run `pytest -m verification`, record the
+#   change in CHANGELOG.md.
+# * The scientific stack (numpy/scipy/numba/pandas) is pinned exactly because
+#   floating-point behaviour and JIT codegen can differ between patch releases.
+#
+# Frozen on 2026-11-23 against Python 3.13.
+# =============================================================================
+name: sism
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  # --- Interpreter -----------------------------------------------------------
+  - python=3.13.18
+
+  # --- Core scientific stack (numerical output depends on these) -------------
+  - numpy=2.3.5
+  - scipy=1.17.1
+  - pandas=2.2.3
+  - matplotlib-base=3.11.2
+  - numba=0.66.0
+  - llvmlite=0.50.0          # pinned transitively by numba; listed for auditability
+
+  # --- Configuration, CLI, logging, concurrency -----------------------------
+  - pydantic=2.14.3
+  - typer=0.29.1
+  - click=8.5.1              # typer runtime dependency
+  - structlog=26.1.0
+  - joblib=1.5.3
+
+  # --- Optional extras ------------------------------------------------------
+  - salib=1.6.0              # sensitivity analysis (Sobol / Saltelli)
+  - h5py=3.16.0              # HDF5 packaging of large scenario sweeps
+
+  # --- Testing --------------------------------------------------------------
+  - pytest=9.0.3
+  - pytest-cov=7.1.0
+  - hypothesis=6.170.17
+
+  # --- Quality gates --------------------------------------------------------
+  - ruff=0.17.6
+  - black=26.10.1
+  - mypy=2.4.1
+  - import-linter=2.17
+  - pre-commit=4.7.0
+  - pandas-stubs=3.1.0.261029
+
+  # --- Packaging and documentation -----------------------------------------
+  - pip=26.2.2
+  - setuptools=84.2.1
+  - wheel=0.45.1
+  - mkdocs=1.6.1
+  - mkdocs-material=9.8.2
+  - mkdocstrings=1.0.8
+
+# -----------------------------------------------------------------------------
+# Verification before citing model output
+# -----------------------------------------------------------------------------
+#   conda list --explicit > environment.lock.txt
+#   pip install -e ".[dev]"
+#   pytest -m verification
+#
+# All three must succeed on a clean environment before results are reported.
+# -----------------------------------------------------------------------------

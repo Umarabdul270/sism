@@ -1,0 +1,37 @@
+# Level, fully enclosed basin (zero slope, blocked on all sides).
+#
+# NOTE: this 5400 s event reaches about t = 4670 s and then stops with "the step is
+# no longer growing" - a step-control limitation in late recession, not a
+# correctness one (every accepted step is a converged Newton root and the balance
+# closes to 1e-15). Use a shorter t_end, or regime = "full_hd", for a run that
+# completes today. See CHANGELOG.md.
+name = "basin_level_zero_inertia"
+regime = "zero_inertia"
+
+[geometry]
+length = 50.0
+width = 40.0
+slope = 0.0
+section = "rectangular"
+manning_n = 0.06
+params = {}
+
+[infiltration]
+kind = "swartzendruber"
+# ks [m/s], ss [m/s^0.5], as [-]
+params = { ks = 3.0e-7, ss = 4.0e-4, as = 0.6 }
+
+[inflow]
+kind = "constant_q"
+q_in = 0.05
+
+[boundary]
+upstream = "constant_q"
+downstream = "basin"
+cutoff_time = 2400.0
+
+[numerics]
+dx = 0.5
+cfl = 0.4
+t_end = 5400.0
+output_interval = 120.0

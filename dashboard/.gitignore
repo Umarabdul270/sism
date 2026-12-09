@@ -1,0 +1,2 @@
+# Baked simulation artifacts are regenerable: python3 dashboard/build_data.py
+data/
