@@ -1,0 +1,2 @@
+dx_m,cfl,t_end_s,scheme,output_interval_s,min_area_m2,mass_balance_tol
+0.5,0.8,3600.0,ssp_rk2,60.0,1e-06,0.001

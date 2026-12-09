@@ -1,0 +1,228 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel>=0.44"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sism"
+version = "0.7.0"
+description = "SISM - Surface Irrigation Simulation Model: a field-scale, physics-based simulator for hydraulic design and evaluation of surface irrigation systems"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "Aliyu Salisu Ibrahim", email = "aliyu.ibrahim@example.org" }]
+keywords = [
+  "surface irrigation",
+  "saint-venant",
+  "finite volume",
+  "rusanov",
+  "hydraulics",
+  "agricultural engineering",
+  "simulation",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Hydrology",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Typing :: Typed",
+]
+
+# Runtime pins: compatible-release (~=) so patch/minor fixes land but
+# major breaking changes cannot silently alter numerical output.
+dependencies = [
+  "numpy~=2.3",
+  "scipy~=1.17",
+  "pandas~=2.2",
+  "matplotlib~=3.11",
+  "numba~=0.66",
+  "pydantic~=2.14",
+  "typer~=0.29",
+  "structlog~=26.1",
+  "joblib~=1.5",
+]
+
+[project.optional-dependencies]
+# Sensitivity analysis (Sobol / Saltelli sampling) - optional, sizeable dependency.
+sensitivity = ["SALib~=1.6"]
+# HDF5 single-file results packaging for large sweeps.
+hdf5 = ["h5py~=3.16"]
+# Documentation build.
+docs = [
+  "mkdocs~=1.6",
+  "mkdocs-material~=9.8",
+  "mkdocstrings[python]~=1.0",
+]
+# Everything a developer needs: linters, type checks, test tooling.
+dev = [
+  "pytest~=9.0",
+  "pytest-cov~=7.1",
+  "hypothesis~=6.170",
+  "ruff~=0.17",
+  "black~=26.10",
+  "mypy~=2.4",
+  "import-linter~=2.17",
+  "pre-commit~=4.7",
+  "pandas-stubs~=3.1",
+]
+all = [
+  "sism[sensitivity,hdf5,docs,dev]",
+]
+
+[project.urls]
+Homepage = "https://github.com/Umarabdul270/sism"
+Repository = "https://github.com/Umarabdul270/sism"
+Issues = "https://github.com/Umarabdul270/sism/issues"
+Changelog = "https://github.com/Umarabdul270/sism/blob/main/CHANGELOG.md"
+
+[project.scripts]
+sism = "sism.interfaces.cli:app"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+zip-safe = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["sism*"]
+
+[tool.setuptools.package-data]
+sism = ["py.typed"]
+
+# ---------------------------------------------------------------------------
+# Formatting and linting
+# ---------------------------------------------------------------------------
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+extend-exclude = '\.venv|build|dist|runs|dashboard/data'
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+extend-exclude = [".venv", "build", "dist", "runs", "dashboard/data"]
+
+[tool.ruff.lint]
+select = [
+  "E",    # pycodestyle errors
+  "W",    # pycodestyle warnings
+  "F",    # pyflakes
+  "I",    # isort
+  "N",    # pep8-naming
+  "UP",   # pyupgrade
+  "B",    # flake8-bugbear
+  "C4",   # flake8-comprehensions
+  "SIM",  # flake8-simplify
+  "NPY",  # numpy-specific rules
+  "RUF",  # ruff-specific rules
+  "D",    # pydocstyle
+]
+ignore = [
+  "D203",  # conflicts with D211
+  "D213",  # conflicts with D212
+  "D401",  # imperative mood is not enforced in a scientific codebase
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "N806", "N803"]
+# Streamlit pages are scripts: they import after sys.path setup, call set_page_config
+# at module level, and use long f-strings in captions. None of that is a defect.
+"dashboard/**" = ["D", "E402", "E501", "I001", "RUF100"]
+"docs/**" = ["D"]
+"examples/**" = ["D"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sism"]
+
+# ---------------------------------------------------------------------------
+# Type checking: strict on the pure domain layer only (see ADR-01 in plan)
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.10"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+show_error_codes = true
+pretty = true
+exclude = "(^build/|^dist/|^runs/)"
+
+[[tool.mypy.overrides]]
+module = "sism.domain.*"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["numba.*", "SALib.*", "h5py.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = ["error::RuntimeWarning"]
+markers = [
+  "slow: long-running benchmarks (deselect with '-m \"not slow\"')",
+  "verification: analytic/benchmark verification tests",
+  "regression: golden-file regression tests",
+  "integration: full end-to-end simulation events",
+]
+
+[tool.coverage.run]
+source = ["sism"]
+branch = true
+omit = ["*/interfaces/cli.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "@abstractmethod",
+  # Numba-compiled kernels are extracted from the trace after compilation, so
+  # their bodies always show as unmeasured. They are exercised by the JIT-parity
+  # tests in tests/unit/test_hydraulics.py and by the verification benchmarks.
+  "^@njit",
+  "^def _.*_kernel",
+]
+fail_under = 90
+
+# ---------------------------------------------------------------------------
+# Architectural boundary enforcement (ADR-01: domain imports nothing local)
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_package = "sism"
+
+[[tool.importlinter.contracts]]
+name = "Layered architecture: interfaces -> application -> domain; infrastructure may not import upward"
+type = "layers"
+layers = [
+  "sism.interfaces",
+  "sism.application",
+  "sism.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain layer is pure: no infrastructure, application or interfaces imports"
+type = "forbidden"
+source_modules = ["sism.domain"]
+forbidden_modules = [
+  "sism.infrastructure",
+  "sism.application",
+  "sism.interfaces",
+]

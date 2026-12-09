@@ -1,0 +1,42 @@
+equation,description,module,verified_by,status
+2.1,Continuity equation,domain/hydraulics/flux.py,tests/verification/test_dam_break.py,complete
+2.2,Momentum equation,domain/hydraulics/flux.py,tests/verification/test_dam_break.py,complete
+2.3,Zero-inertia momentum,domain/solvers/zero_inertia.py,tests/unit/test_simplified_solvers.py,partial
+2.4,Kinematic wave,domain/solvers/kinematic.py,tests/unit/test_simplified_solvers.py,complete
+2.5,Volume balance (mass ledger),domain/solvers/mass_ledger.py,tests/verification/test_furrow_event.py,complete
+2.6,Kostiakov cumulative infiltration,domain/infiltration/kostiakov.py,tests/unit/test_infiltration.py,complete
+2.7,Kostiakov infiltration rate,domain/infiltration/kostiakov.py,tests/unit/test_infiltration.py,complete
+2.8,Kostiakov-Lewis rate,domain/infiltration/kostiakov.py,tests/unit/test_infiltration.py,complete
+2.9,Kostiakov-Lewis cumulative,domain/infiltration/kostiakov.py,tests/unit/test_infiltration.py,complete
+2.10,Green-Ampt rate,domain/infiltration/green_ampt.py,tests/unit/test_infiltration.py,complete
+2.14,CFL condition,domain/time_integration/cfl.py,tests/unit/test_hydraulics.py,complete
+2.16,Swartzendruber rate,domain/infiltration/swartzendruber.py,tests/unit/test_infiltration.py,complete
+2.19,Froude number and regime,domain/hydraulics/wave_speeds.py,tests/unit/test_hydraulics.py,complete
+3.1-3.6,Triangular furrow geometry,domain/geometry/furrow.py,tests/unit/test_geometry.py,complete
+3.7-3.8,Power-law furrow geometry,domain/geometry/furrow.py,tests/unit/test_geometry.py,complete
+3.86,Blocked-end boundary,domain/boundary/base.py,tests/unit/test_hydraulics.py,complete
+3.87,Free outflow boundary,domain/boundary/base.py,tests/unit/test_hydraulics.py,complete
+3.88,Dry bed initial condition,domain/state.py,unit/test_state.py,complete
+3.9,"Power-law shape parameters rho1, rho2",domain/geometry/furrow.py,tests/unit/test_geometry.py,complete
+3.10-3.15,Border rectangular geometry,domain/geometry/border.py,tests/unit/test_geometry.py,complete
+3.16-3.21,Basin rectangular geometry (level),domain/geometry/border.py,tests/unit/test_geometry.py,complete
+2.19,Froude number and flow regime,domain/geometry/base.py,tests/unit/test_hydraulics.py,complete
+3.9,"Wetting/drying: area floor, velocity ceiling, opportunity time",domain/hydraulics/positivity.py,tests/unit/test_hydraulics.py,complete
+Manning,Friction slope Sf = n^2 Q|Q| / (A^2 R^(4/3)),domain/hydraulics/sources.py,tests/verification/test_steady_flow.py,complete
+3.10.4,SSP-RK2 / Euler time integration,domain/solvers/full_hd.py,tests/verification/test_furrow_event.py,complete
+3.10.4,Advance and recession curves,domain/solvers/runner.py,tests/verification/test_furrow_event.py,complete
+Inflow-Upstream,Prescribed face-flux inflow boundary,domain/boundary/base.py,tests/unit/test_hydraulics.py,complete
+3.63-3.71,Kinematic wave Godunov flux,domain/solvers/kinematic.py,tests/unit/test_simplified_solvers.py,complete
+3.52-3.62,Zero-inertia closure with Newton solution of the discrete balance,domain/solvers/zero_inertia.py,"tests/unit/test_simplified_solvers.py; tests/verification/test_cross_formulation.py",complete
+3.72-3.84,Volume balance and two-point advance,domain/solvers/volume_balance.py,tests/unit/test_simplified_solvers.py,complete
+Eq. 3.84,Manning normal depth,domain/solvers/volume_balance.py,tests/unit/test_simplified_solvers.py,complete
+Comparison,Four formulations on identical inputs,application/setup.py,tests/verification/test_cross_formulation.py,complete
+2.19,Application efficiency AE = Vs/Va,domain/metrics/performance.py,tests/unit/test_performance.py,complete
+2.20,Distribution uniformity (low quarter),domain/metrics/performance.py,tests/unit/test_performance.py,complete
+2.26,Deep percolation fraction DP,domain/metrics/performance.py,tests/unit/test_performance.py,complete
+2.28,Tailwater fraction TL,domain/metrics/performance.py,tests/unit/test_performance.py,complete
+Sec 2.9,RMSE / MAE / NSE / PBIAS,domain/metrics/performance.py,tests/unit/test_performance.py,complete
+Sec 3.3.3,Five field-data input files,infrastructure/inputs.py,tests/unit/test_io_layer.py,complete
+Sec 3.3.3,Eight output files (long format),application/outputs.py,tests/unit/test_io_layer.py,complete
+Sec 3.3.3,Observed advance/recession scoring,application/observed.py,tests/unit/test_io_layer.py,complete
+Sec 3.3.3,Run provenance manifest + config digest,infrastructure/manifest.py,tests/unit/test_manifest.py,complete

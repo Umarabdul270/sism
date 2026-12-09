@@ -1,0 +1,35 @@
+# Free-draining border with cutback inflow, zero-inertia formulation.
+#
+# Runs to completion in about 30 s: 300/300 cells wetted, relative mass error 2e-08.
+name = "border_free_cutback_zero_inertia"
+regime = "zero_inertia"
+
+[geometry]
+length = 150.0
+width = 6.0
+slope = 0.004
+section = "rectangular"
+manning_n = 0.035
+params = {}
+
+[infiltration]
+kind = "green_ampt"
+# ks [m/s], psi [m], dtheta [-]
+params = { ks = 3.0e-7, psi = 0.12, dtheta = 0.22 }
+
+[inflow]
+kind = "cutback"
+q_in = 0.030
+cutback_time = 900.0
+cutback_factor = 0.6
+
+[boundary]
+upstream = "cutback"
+downstream = "free_outflow"
+cutoff_time = 1800.0
+
+[numerics]
+dx = 0.5
+cfl = 0.4
+t_end = 3600.0
+output_interval = 60.0
