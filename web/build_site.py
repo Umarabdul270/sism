@@ -33,6 +33,7 @@ if BILLING.exists():
 
 
 def read_csv(path: Path) -> list[dict]:
+    """Read a CSV file into row dictionaries."""
     with path.open(newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
 
@@ -94,6 +95,7 @@ def diagnose(run: dict) -> dict:
 
 
 def export_runs() -> list[dict]:
+    """Export stored runs in the static site's data format."""
     index = json.loads((DATA / "index.json").read_text(encoding="utf-8"))
     runs = []
     for entry in index:
@@ -141,8 +143,16 @@ def export_runs() -> list[dict]:
             "advance": [
                 {
                     "x": float(f"{float(r['x_m']):.4g}"),
-                    "adv": float(f"{float(r['advance_time_s']):.4g}") if r["advance_time_s"] else None,
-                    "rec": float(f"{float(r['recession_time_s']):.4g}") if r["recession_time_s"] else None,
+                    "adv": (
+                        float(f"{float(r['advance_time_s']):.4g}")
+                        if r["advance_time_s"]
+                        else None
+                    ),
+                    "rec": (
+                        float(f"{float(r['recession_time_s']):.4g}")
+                        if r["recession_time_s"]
+                        else None
+                    ),
                     "wet": r["wetted"] == "True",
                 }
                 for r in read_csv(d / "advance_recession.csv")
@@ -206,7 +216,7 @@ def estimate_payload() -> dict:
                 for r in t["non_labour_rows"]
             ],
         }
-    except Exception:
+    except Exception as err:
         existing = SITE / "data" / "runs.json"
         if existing.exists():
             payload = json.loads(existing.read_text(encoding="utf-8"))
@@ -216,7 +226,7 @@ def estimate_payload() -> dict:
         raise RuntimeError(
             "No billing module found and no existing site/data/runs.json estimate to reuse. "
             "Provide billing/build_bill.py or an existing site/data/runs.json."
-        )
+        ) from err
 
 
 def _git_commit() -> str:
@@ -243,6 +253,7 @@ def _sism_version() -> str:
 
 
 def main() -> None:
+    """Build the static site's data payload."""
     runs = export_runs()
     payload = {
         "generated_utc": None,
