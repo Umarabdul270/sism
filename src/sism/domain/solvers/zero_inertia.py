@@ -334,7 +334,7 @@ def zero_inertia_interfaces(
     radius = np.zeros(n - 1)
     np.divide(a[:-1], p[:-1], out=radius, where=p[:-1] > 0.0)
     flowing = donor_wet & (gradient > 0.0) & (radius > 0.0)
-    q = np.zeros(n - 1)
+    q: FloatArray = np.zeros(n - 1)
     np.multiply(
         a[:-1] * radius ** (2.0 / 3.0) / manning_n, np.sqrt(np.maximum(gradient, 0.0)), out=q
     )
@@ -390,7 +390,7 @@ class ZeroInertiaSolver:
         self.last_runoff_volume = 0.0
         self.last_infiltrated_volume = 0.0
         self.last_floor_volume = 0.0
-        self.last_removed_volume = np.zeros(0, dtype=np.float64)
+        self.last_removed_volume: FloatArray = np.zeros(0, dtype=np.float64)
         self.last_n_floored = 0
         self.last_n_velocity_limited = 0
         self.last_n_deficit_limited = 0
@@ -1142,7 +1142,7 @@ class ZeroInertiaSolver:
         converged = False
         used = 0
         area_iter = area_old
-        faces = np.zeros(2 * N_GHOST + n + 1)
+        faces: FloatArray = np.zeros(2 * N_GHOST + n + 1)
         peak_seen = float(np.max(area_old)) if n else 0.0
         total_iterations = 0
         # Newton retried at successively stronger damping before the step is

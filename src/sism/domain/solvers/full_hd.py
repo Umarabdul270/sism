@@ -38,6 +38,7 @@ next step's infiltration demand is over-estimated.
 from __future__ import annotations
 
 import numpy as np
+from numpy.typing import NDArray
 
 from sism.domain.boundary.base import N_GHOST, pad
 from sism.domain.enums import FlowRegime
@@ -77,7 +78,7 @@ class FullHydrodynamicSolver:
         self.last_n_velocity_limited = 0
         self.last_infiltrated_volume = 0.0
         self.last_dt_control: TimeStepControl | None = None
-        self._tau = np.zeros(0, dtype=np.float64)
+        self._tau: FloatArray = np.zeros(0, dtype=np.float64)
         self._dt_estimate = 1.0
         self._stage_inflow: list[float] = []
         self._stage_outflow: list[float] = []
@@ -85,7 +86,7 @@ class FullHydrodynamicSolver:
         self.last_runoff_volume = 0.0
         self.last_floor_volume = 0.0
         self.last_clip_volume = 0.0
-        self.last_removed_volume = np.zeros(0, dtype=np.float64)
+        self.last_removed_volume: FloatArray = np.zeros(0, dtype=np.float64)
 
     # -- protocol -----------------------------------------------------------
     def required_boundary_data(self) -> set[str]:
@@ -104,8 +105,8 @@ class FullHydrodynamicSolver:
 
     # -- right-hand side ---------------------------------------------------
     def _rhs(
-        self, area: np.ndarray, discharge: np.ndarray, setup: ModelSetup, t: float
-    ) -> tuple[np.ndarray, np.ndarray]:
+        self, area: FloatArray, discharge: FloatArray, setup: ModelSetup, t: float
+    ) -> tuple[FloatArray, FloatArray]:
         """Return ``dA/dt`` and ``dQ/dt`` for the physical cells."""
         n = setup.n_cells
         sec = setup.section
@@ -328,7 +329,7 @@ class FullHydrodynamicSolver:
         )
         return cumulative
 
-    def wetted(self, state: StateVector, setup: ModelSetup) -> np.ndarray:
+    def wetted(self, state: StateVector, setup: ModelSetup) -> NDArray[np.bool_]:
         """Return the wet-cell mask.
 
         Parameters

@@ -29,6 +29,7 @@ import numpy as np
 
 from sism.domain.solvers.base import (
     DiagnosisRow,
+    FloatArray,
     ModelSetup,
     SimulationResult,
     Solver,
@@ -130,8 +131,8 @@ def run_event(
     infiltrated_volume = 0.0
 
     times: list[float] = []
-    depths: list[np.ndarray] = []
-    discharges: list[np.ndarray] = []
+    depths: list[FloatArray] = []
+    discharges: list[FloatArray] = []
     diagnostics: list[DiagnosisRow] = []
     rejected = 0
 

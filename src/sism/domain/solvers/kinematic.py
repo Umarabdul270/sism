@@ -197,7 +197,7 @@ class KinematicWaveSolver:
         self.last_runoff_volume = 0.0
         self.last_infiltrated_volume = 0.0
         self.last_floor_volume = 0.0
-        self.last_removed_volume = np.zeros(0, dtype=np.float64)
+        self.last_removed_volume: FloatArray = np.zeros(0, dtype=np.float64)
         self.last_n_floored = 0
         self.last_n_velocity_limited = 0
         self.last_n_deficit_limited = 0

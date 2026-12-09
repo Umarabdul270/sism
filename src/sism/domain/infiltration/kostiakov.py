@@ -167,8 +167,10 @@ class KostiakovLewisModel(InfiltrationModel):
         # Z(0) = 0, so t = 0 is a valid lower bound. If i_s > 0 then
         # Z(t) >= i_s t, hence t <= Z / i_s is an exact upper bound; otherwise
         # grow an upper bound until it brackets the root.
-        lo = np.zeros(n, dtype=np.float64)
-        hi = flat / self._i_s if self._i_s > 0.0 else np.ones(n, dtype=np.float64) + flat
+        lo: FloatArray = np.zeros(n, dtype=np.float64)
+        hi: FloatArray = (
+            flat / self._i_s if self._i_s > 0.0 else np.ones(n, dtype=np.float64) + flat
+        )
 
         for _ in range(200):
             f_hi = self._cum(hi) - flat
