@@ -14,8 +14,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import tomllib
 from typer.testing import CliRunner
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    import tomli as tomllib
 
 from sism.application import outputs
 from sism.application.observed import ObservationError, compare, read_observations
@@ -235,12 +239,10 @@ class TestOutputContract:
     @pytest.fixture(scope="class")
     def run_dir(self, tmp_path_factory: pytest.TempPathFactory) -> Path:
         """Run one short event once and reuse the directory."""
-        import tomllib as tb
-
         from sism.application.runner import run_simulation
         from sism.infrastructure.config import SimulationConfig
 
-        payload = tb.loads(FURROW.read_text(encoding="utf-8"))
+        payload = tomllib.loads(FURROW.read_text(encoding="utf-8"))
         # Short but still long enough to capture recession after the cutoff:
         # the validator rejects an event that ends while water is on the field.
         payload["boundary"]["cutoff_time"] = 300.0
@@ -390,13 +392,11 @@ class TestCompare:
 
     def test_observation_outside_the_domain_is_dropped(self, tmp_path: Path) -> None:
         """Extrapolating past the furrow end would invent a comparison."""
-        import tomllib as tb
-
         from sism.application.observed import ObservedSeries
         from sism.application.runner import run_simulation
         from sism.infrastructure.config import SimulationConfig
 
-        payload = tb.loads(FURROW.read_text(encoding="utf-8"))
+        payload = tomllib.loads(FURROW.read_text(encoding="utf-8"))
         payload["boundary"]["cutoff_time"] = 300.0
         payload["numerics"].update({"t_end": 600.0, "output_interval": 200.0, "dx": 2.0})
         result = run_simulation(SimulationConfig.model_validate(payload))
@@ -426,24 +426,24 @@ class TestRunnerDiagnostics:
         These were once a depth per wetted perimeter and a volume in ``dx``, so
         they differed by the perimeter and nothing noticed.
         """
-        import tomllib as tb
-
         from sism.application.runner import run_simulation
         from sism.infrastructure.config import SimulationConfig
 
-        cfg = SimulationConfig.model_validate(tb.loads(short_scenario.read_text(encoding="utf-8")))
+        cfg = SimulationConfig.model_validate(
+            tomllib.loads(short_scenario.read_text(encoding="utf-8"))
+        )
         result = run_simulation(cfg)
         total = float(np.sum(result.cumulative_infiltration))
         assert total == pytest.approx(result.ledger.infiltrated, rel=1e-9)
 
     def test_infiltration_depth_sums_to_the_ledger(self, short_scenario: Path) -> None:
         """``infiltration_depth() * cell_area`` must reproduce the ledger too."""
-        import tomllib as tb
-
         from sism.application.runner import run_simulation
         from sism.infrastructure.config import SimulationConfig
 
-        cfg = SimulationConfig.model_validate(tb.loads(short_scenario.read_text(encoding="utf-8")))
+        cfg = SimulationConfig.model_validate(
+            tomllib.loads(short_scenario.read_text(encoding="utf-8"))
+        )
         result = run_simulation(cfg)
         total = float(np.sum(result.infiltration_depth())) * result.cell_area
         assert total == pytest.approx(result.ledger.infiltrated, rel=1e-9)
@@ -455,12 +455,12 @@ class TestRunnerDiagnostics:
         simulated time. It is the case the zero-inertia formulation exists for,
         so a failure here is a failure of the formulation.
         """
-        import tomllib as tb
-
         from sism.application.runner import run_simulation
         from sism.infrastructure.config import SimulationConfig
 
-        payload = tb.loads((REPO / "examples" / "border_free.toml").read_text(encoding="utf-8"))
+        payload = tomllib.loads(
+            (REPO / "examples" / "border_free.toml").read_text(encoding="utf-8")
+        )
         payload["numerics"].update({"t_end": 600.0, "output_interval": 200.0})
         payload["boundary"]["cutoff_time"] = 400.0
         result = run_simulation(SimulationConfig.model_validate(payload))

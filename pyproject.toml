@@ -43,6 +43,7 @@ dependencies = [
   "matplotlib~=3.10",
   "numba~=0.66",
   "pydantic~=2.14",
+  "tomli~=2.0; python_version < '3.11'",
   "typer~=0.20",
   "structlog~=26.1",
   "joblib~=1.5",

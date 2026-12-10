@@ -25,7 +25,7 @@ Validation is layered:
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -71,7 +71,7 @@ class FieldGeometry(BaseModel):
     manning_n: PositiveFloat = Field(description="Manning roughness n [s/m^(1/3)]")
 
     @model_validator(mode="after")
-    def _section_parameters(self) -> Self:
+    def _section_parameters(self) -> FieldGeometry:
         """Ensure the parameters required by the chosen section are present."""
         required: dict[SectionKind, tuple[str, ...]] = {
             SectionKind.TRIANGULAR: ("z",),
@@ -117,7 +117,7 @@ class InfiltrationSpec(BaseModel):
     )
 
     @model_validator(mode="after")
-    def _parameters_present(self) -> Self:
+    def _parameters_present(self) -> InfiltrationSpec:
         """Ensure the parameter set matches the chosen model."""
         required: dict[InfiltrationKind, tuple[str, ...]] = {
             InfiltrationKind.KOSTIAKOV: ("k", "a"),
@@ -169,7 +169,7 @@ class InflowSpec(BaseModel):
     hydrograph_path: str | None = None
 
     @model_validator(mode="after")
-    def _kind_requirements(self) -> Self:
+    def _kind_requirements(self) -> InflowSpec:
         """Check the parameters demanded by the chosen inflow kind."""
         if self.kind is UpstreamKind.CUTBACK and (
             self.cutback_time is None or self.cutback_factor is None
@@ -243,7 +243,7 @@ class NumericalControls(BaseModel):
     mass_balance_tol: UnitInterval = 1e-3
 
     @model_validator(mode="after")
-    def _temporal_consistency(self) -> Self:
+    def _temporal_consistency(self) -> NumericalControls:
         """Reject control sets that cannot produce a meaningful run."""
         if self.output_interval > self.t_end:
             raise ValueError("output_interval cannot exceed t_end")
@@ -287,7 +287,7 @@ class SimulationConfig(BaseModel):
     regime: FlowRegime
 
     @model_validator(mode="after")
-    def _physical_consistency(self) -> Self:
+    def _physical_consistency(self) -> SimulationConfig:
         """Cross-field checks that no single component can enforce alone."""
         g, b, reg = self.geometry, self.boundary, self.regime
 
