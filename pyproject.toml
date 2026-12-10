@@ -43,6 +43,7 @@ dependencies = [
   "matplotlib~=3.10",
   "numba~=0.66",
   "pydantic~=2.14",
+  "tomli~=2.0; python_version < '3.11'",
   "typer~=0.20",
   "structlog~=26.1",
   "joblib~=1.5",
@@ -138,6 +139,11 @@ convention = "numpy"
 # Streamlit pages are scripts: they import after sys.path setup, call set_page_config
 # at module level, and use long f-strings in captions. None of that is a defect.
 "dashboard/**" = ["D", "E402", "E501", "I001", "RUF100"]
+# Vercel serverless handlers: class/method names follow Vercel's BaseHTTPRequestHandler
+# convention (class handler, do_POST) and imports follow sys.path bootstrapping.
+"api/**" = ["D", "E402", "E501", "N801", "N802"]
+"site/api/**" = ["D", "E402", "E501", "N801", "N802"]
+"web/**" = ["D", "E501"]
 "docs/**" = ["D"]
 "examples/**" = ["D"]
 

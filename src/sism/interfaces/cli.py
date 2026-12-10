@@ -26,8 +26,12 @@ from typing import TYPE_CHECKING, Annotated
 from uuid import uuid4
 
 import numpy as np
-import tomllib
 import typer
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    import tomli as tomllib
 
 from sism.domain.enums import (
     DownstreamKind,

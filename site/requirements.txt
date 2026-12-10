@@ -1,0 +1,6 @@
+# Minimal dependencies for the Vercel serverless API.
+# The simulation core only needs numpy + pydantic; numba is optional and
+# intentionally omitted to keep the serverless bundle small.
+numpy>=2.0,<3
+pydantic>=2.0,<3
+tomli>=2.0,<3; python_version < "3.11"

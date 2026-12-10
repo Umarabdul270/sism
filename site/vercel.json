@@ -1,7 +1,10 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
-  "trailingSlash": false,
+  "functions": {
+    "api/*.py": {
+      "includeFiles": "src/sism/**",
+      "maxDuration": 60
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

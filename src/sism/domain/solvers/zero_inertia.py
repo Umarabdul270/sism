@@ -51,9 +51,9 @@ the model, and it is documented as such rather than being passed off as CFL.
 from __future__ import annotations
 
 import numpy as np
-from numba import njit
 from numpy.typing import ArrayLike, NDArray
 
+from sism.domain._compat import njit
 from sism.domain.boundary.base import N_GHOST, _critical_depth
 from sism.domain.enums import FlowRegime
 from sism.domain.solvers.base import ModelSetup, StepResult
