@@ -48,9 +48,9 @@ non-physical negative area.
 from __future__ import annotations
 
 import numpy as np
-from numba import njit
 from numpy.typing import ArrayLike, NDArray
 
+from sism.domain._compat import njit
 from sism.domain.hydraulics.wave_speeds import GRAVITY
 
 FloatArray = NDArray[np.float64]

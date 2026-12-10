@@ -47,9 +47,9 @@ blocked-end furrow would be a scientific error, not a missing feature.
 from __future__ import annotations
 
 import numpy as np
-from numba import njit
 from numpy.typing import ArrayLike, NDArray
 
+from sism.domain._compat import njit
 from sism.domain.boundary.base import N_GHOST
 from sism.domain.enums import FlowRegime
 from sism.domain.geometry.base import CrossSection
