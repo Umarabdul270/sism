@@ -1,9 +1,9 @@
 # SISM in Google Colab
 
 [`SISM_Colab.ipynb`](SISM_Colab.ipynb) is a ready-to-run Colab version of the
-full SISM Python project. It installs the package from GitHub, uses the included
-TOML example, runs a real simulation, plots the results, and writes the normal
-SISM output files.
+full SISM Python project. It embeds every tracked file from `src/sism` (51
+files), reconstructs the package locally, uses the included TOML example, runs
+a real simulation, plots the results, and writes the normal SISM output files.
 
 ## Open the notebook
 
@@ -17,9 +17,11 @@ want to install. The default is `main`.
 ## Run it
 
 1. Open the notebook in Colab and select **Runtime → Run all**.
-2. The first cell downloads the public repository to `/content/sism` and installs
-   SISM with its runtime dependencies. An internet connection is required for
-   this first setup step.
+2. The first cell downloads the public repository's project metadata and examples
+   to `/content/sism`. The embedded-source cells then write all 51 files from
+   `src/sism` into that directory, verify the writes, and install SISM with its
+   runtime dependencies. An internet connection is required for the repository
+   setup and dependency installation.
 3. The notebook runs a shortened full-hydrodynamic furrow example so that the
    complete workflow finishes quickly. The original files in `examples/` are not
    modified.
@@ -29,7 +31,9 @@ want to install. The default is `main`.
 
 ## What is included
 
-- The complete `src/sism` package, not a reduced or mocked solver.
+- Every tracked file from the complete `src/sism` package, embedded individually
+  in the notebook and reconstructed before installation—not a reduced or mocked
+  solver.
 - The `sism` command-line interface (`version`, `info`, `validate`, and `run`).
 - The Python API for validation, simulation, performance metrics, and output
   export.

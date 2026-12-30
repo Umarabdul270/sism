@@ -45,8 +45,9 @@ python -m pip install -e ".[dev]"
 ## Google Colab
 
 A ready-to-run notebook is available at [`colab/SISM_Colab.ipynb`](colab/SISM_Colab.ipynb).
-It installs the full package from GitHub, runs a shortened example, plots the
-results, and exports the standard CSV/JSON outputs. Open it in Colab with:
+It embeds every tracked file from `src/sism` (51 files), reconstructs the full
+package locally, runs a shortened example, plots the results, and exports the
+standard CSV/JSON outputs. Open it in Colab with:
 
 ```text
 https://colab.research.google.com/github/Umarabdul270/sism/blob/main/colab/SISM_Colab.ipynb
