@@ -122,6 +122,7 @@
       <button class="tab active" data-tab="run">Run simulation</button>
       <button class="tab" data-tab="compare">Compare regimes</button>
       <button class="tab" data-tab="reference">Reference runs</button>
+      <button class="tab" data-tab="docs">Documentation</button>
       <button class="tab" data-tab="about">About</button>
     </div>
     <!-- RUN SIMULATION -->
@@ -430,6 +431,185 @@
         </div>
       </div>
     </section>
+    <!-- DOCUMENTATION -->
+    <section class="panel" id="panel-docs">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Documentation</h2>
+          <p class="sub">How to use the SISM web app and API to configure and run surface-irrigation simulations.</p>
+
+          <div class="section-label">What SISM computes</div>
+          <p class="small">SISM simulates one-dimensional unsteady surface irrigation flow over a field (furrow, border, or basin). It computes water advance/recession, surface depth and discharge profiles over time, infiltration, mass balance, and irrigation performance indicators.</p>
+          <ul class="small muted">
+            <li><b>Advance/recession:</b> when water first reaches and later leaves each station.</li>
+            <li><b>Depth/discharge profiles:</b> surface water depth and discharge along the field at each saved time.</li>
+            <li><b>Mass ledger:</b> inflow = storage change + infiltrated + runoff + numerical residual (reported explicitly).</li>
+            <li><b>Performance:</b> application efficiency (AE), distribution uniformity (DU), deep percolation (DP), tailwater (TL), stored/unaccounted volumes.</li>
+          </ul>
+
+          <div class="section-label">Units (SI)</div>
+          <table>
+            <thead><tr><th>Quantity</th><th>Unit</th></tr></thead>
+            <tbody>
+              <tr><td>Length / width / depth / dx</td><td class="mono">m</td></tr>
+              <tr><td>Slope</td><td class="mono">m/m</td></tr>
+              <tr><td>Manning n</td><td class="mono">s/m^(1/3)</td></tr>
+              <tr><td>Time (t_end, cutoff, interval)</td><td class="mono">s</td></tr>
+              <tr><td>Inflow q</td><td class="mono">m³/s</td></tr>
+              <tr><td>Kostiakov k</td><td class="mono">m/s^a</td></tr>
+              <tr><td>Kostiakov a</td><td class="mono">-</td></tr>
+              <tr><td>Steady infiltration i_s / ks</td><td class="mono">m/s</td></tr>
+              <tr><td>Green-Ampt psi</td><td class="mono">m</td></tr>
+              <tr><td>Green-Ampt dtheta</td><td class="mono">-</td></tr>
+            </tbody>
+          </table>
+
+          <div class="section-label">Scenario configuration</div>
+          <p class="small muted">The same JSON shape is used by the web API and matches the model's validated configuration contract.</p>
+<pre>{
+  "name": "my_run",
+  "regime": "full_hd",                  // full_hd | zero_inertia | kinematic_wave | volume_balance
+  "geometry": {
+    "length": 100.0,                     // m
+    "width": 1.0,                        // m (furrow spacing / border-basin width)
+    "slope": 0.002,                      // m/m (0 for level basin)
+    "section": "rectangular",            // rectangular | triangular | power_law | parabolic
+    "params": {},                        // triangular: {"z":0.5}; power_law/parabolic: {"rho1":...,"rho2":...}
+    "manning_n": 0.04
+  },
+  "infiltration": {
+    "kind": "kostiakov_lewis",           // kostiakov | kostiakov_lewis | green_ampt | swartzendruber
+    "params": {"k": 0.000025, "a": 0.45, "i_s": 0.0000004}
+  },
+  "inflow": {
+    "kind": "constant_q",                // constant_q | cutback
+    "q_in": 0.002                        // m^3/s
+    // cutback also needs: "cutback_time": 900, "cutback_factor": 0.5
+  },
+  "boundary": {
+    "upstream": "constant_q",            // must match inflow kind
+    "downstream": "free_outflow",        // free_outflow | blocked | basin
+    "cutoff_time": 1800.0                // s
+  },
+  "numerics": {
+    "dx": 2.0,                           // m (cell size)
+    "cfl": 0.4,
+    "t_end": 3600.0,                     // s
+    "output_interval": 300.0             // s
+  }
+}</pre>
+
+          <div class="section-label">Model choices</div>
+          <table>
+            <thead><tr><th>Field</th><th>Options</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>regime</td><td class="mono">full_hd, zero_inertia, kinematic_wave, volume_balance</td><td class="small muted">Use <span class="mono">full_hd</span> for the full Saint-Venant model.</td></tr>
+              <tr><td>section</td><td class="mono">rectangular, triangular, power_law, parabolic</td><td class="small muted">Triangular needs <span class="mono">z</span>; power/parabolic need <span class="mono">rho1</span>/<span class="mono">rho2</span>.</td></tr>
+              <tr><td>infiltration.kind</td><td class="mono">kostiakov, kostiakov_lewis, green_ampt, swartzendruber</td><td class="small muted">Parameters must match the selected model.</td></tr>
+              <tr><td>inflow.kind</td><td class="mono">constant_q, cutback</td><td class="small muted">Hydrograph file input is not available in the web runner.</td></tr>
+              <tr><td>downstream</td><td class="mono">free_outflow, blocked, basin</td><td class="small muted"><span class="mono">basin</span> requires level bed (<span class="mono">slope = 0</span>) and is incompatible with some regime/boundary combinations.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>API reference</h2>
+          <p class="sub">The web UI uses these endpoints. You can also call them directly. Responses are JSON.</p>
+
+          <div class="section-label">GET /api/capabilities</div>
+          <p class="small">Returns supported regimes, section types, infiltration models, boundary options, web-runner limits, and default values.</p>
+<pre>curl -s https://sism.vercel.app/api/capabilities</pre>
+<pre>{
+  "ok": true,
+  "regimes": [...],
+  "sections": ["triangular", "power_law", "parabolic", "rectangular"],
+  "infiltration_models": ["kostiakov", "kostiakov_lewis", "green_ampt", "swartzendruber"],
+  "limits": {"max_cells": 500, "max_t_end_s": 10800, "max_snapshots": 200},
+  "defaults": { ... }
+}</pre>
+
+          <div class="section-label">POST /api/validate</div>
+          <p class="small">Validates a scenario configuration without running the simulation. Returns <span class="mono">valid: true</span> and the normalized config, or validation errors.</p>
+<pre>curl -X POST https://sism.vercel.app/api/validate \
+  -H "Content-Type: application/json" \
+  -d @scenario.json</pre>
+<pre>// success
+{ "ok": true, "valid": true, "config": { ... }, "n_cells": 50 }
+
+// invalid
+{ "ok": false, "valid": false, "errors": [ { "msg": "...", "loc": [...] } ] }</pre>
+
+          <div class="section-label">POST /api/simulate</div>
+          <p class="small">Runs one simulation and returns results. The request body is the scenario configuration JSON.</p>
+<pre>curl -X POST https://sism.vercel.app/api/simulate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "web_test",
+    "regime": "full_hd",
+    "geometry": {"length":100,"width":1,"slope":0.002,"section":"rectangular","params":{},"manning_n":0.04},
+    "infiltration": {"kind":"kostiakov_lewis","params":{"k":0.000025,"a":0.45,"i_s":0.0000004}},
+    "inflow": {"kind":"constant_q","q_in":0.002},
+    "boundary": {"upstream":"constant_q","downstream":"free_outflow","cutoff_time":600},
+    "numerics": {"dx":2.0,"cfl":0.4,"t_end":1200,"output_interval":300}
+  }'</pre>
+          <p class="small muted">Successful response (main fields):</p>
+<pre>{
+  "ok": true,
+  "config": { "name": "...", "regime": "full_hd", "n_cells": 50, ... },
+  "times_s": [0, 300, 600, 900, 1200],
+  "x_m": [1.0, 3.0, ...],
+  "depth_profiles": [ { "t": 0, "x": [...], "y": [...] }, ... ],
+  "discharge_profiles": [ ... ],
+  "advance_recession": [ { "cell": 0, "x_m": 1.0, "advance_time_s": ..., "recession_time_s": ... }, ... ],
+  "infiltration_depth_m": [...],
+  "opportunity_time_s": [...],
+  "ledger": { "inflow_m3": ..., "storage_change_m3": ..., "infiltrated_m3": ..., "runoff_m3": ..., "numerical_m3": ..., "residual_m3": ..., "relative_error": ... },
+  "performance": { "application_efficiency": ..., "distribution_uniformity": ..., "deep_percolation_fraction": ..., "tailwater_fraction": ..., ... },
+  "diagnostics": [ { "t_s": ..., "dt_s": ..., "courant": ..., "mass_error": ..., ... }, ... ],
+  "summary": { "n_steps": ..., "n_snapshots": ..., "advance_max_m": ..., "max_depth_m": ..., "mass_error": ..., "final_storage_m3": ... }
+}</pre>
+<pre>// failure (example)
+{ "ok": false, "error": "divergence", "message": "...", "config_name": "...", "regime": "..." }</pre>
+
+          <div class="section-label">POST /api/compare</div>
+          <p class="small">Runs the same base scenario across multiple regimes. Send the normal config plus a <span class="mono">regimes</span> array.</p>
+<pre>curl -X POST https://sism.vercel.app/api/compare \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "cmp",
+    "regime": "full_hd",
+    "geometry": {"length":100,"width":1,"slope":0.002,"section":"rectangular","params":{},"manning_n":0.04},
+    "infiltration": {"kind":"kostiakov_lewis","params":{"k":0.000025,"a":0.45,"i_s":0.0000004}},
+    "inflow": {"kind":"constant_q","q_in":0.002},
+    "boundary": {"upstream":"constant_q","downstream":"free_outflow","cutoff_time":600},
+    "numerics": {"dx":2.0,"cfl":0.4,"t_end":1200,"output_interval":300},
+    "regimes": ["full_hd", "kinematic_wave", "volume_balance"]
+  }'</pre>
+<pre>{
+  "ok": true,
+  "results": [
+    { "ok": true, "config": {"regime":"full_hd", ...}, "summary": {...}, ... },
+    { "ok": false, "error": "runtime_error", "message": "...", "regime": "zero_inertia" }
+  ]
+}</pre>
+
+          <div class="section-label">Errors &amp; limits</div>
+          <ul class="small muted">
+            <li><b>400</b> — invalid JSON/config or a disallowed web-runner input (e.g. hydrograph file path, oversized grid/run).</li>
+            <li>Web-runner caps: <span class="mono">max 500 cells</span>, <span class="mono">max 10800 s</span>, <span class="mono">max 200 snapshots</span>.</li>
+            <li>Solver failures are returned as <span class="mono">ok:false</span> with an error/message (the compare endpoint reports per-regime failures).</li>
+            <li>On Vercel Hobby, serverless execution time is limited; use moderate grid/time settings in the web UI. For large runs, use the local CLI.</li>
+          </ul>
+
+          <div class="section-label">Local CLI (full features)</div>
+<pre>pip install -e ".[dev]"
+sism validate examples/furrow_blocked.toml
+sism run examples/furrow_blocked.toml --out runs/furrow
+sism info</pre>
+        </div>
+      </div>
+    </section>
+
     <!-- ABOUT -->
     <section class="panel" id="panel-about">
       <div class="grid grid-2">
@@ -493,14 +673,21 @@
   const fmtNum = (v, d=4) => (v === null || v === undefined || !Number.isFinite(Number(v))) ? '—' : Number(v).toFixed(d);
 
   // Tabs
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  }
   document.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      $('panel-' + btn.dataset.tab).classList.add('active');
+      showTab(btn.dataset.tab);
+      if (history.replaceState) history.replaceState(null, '', '#' + btn.dataset.tab);
+      else location.hash = '#' + btn.dataset.tab;
     });
   });
+  const initialTab = (location.hash || '').replace('#', '');
+  if (initialTab && document.querySelector('.tab[data-tab="' + initialTab + '"]')) {
+    showTab(initialTab);
+  }
 
   // Form dynamics
   function updateSectionFields() {
