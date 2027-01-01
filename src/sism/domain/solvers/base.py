@@ -82,6 +82,8 @@ class ModelSetup:
         End of simulation [s].
     output_interval
         Snapshot interval [s].
+    dt_max
+        Optional maximum accepted time step [s].
     min_area, max_velocity, mass_balance_tol
         Numerical controls (Sec. 3.9).
     scheme
@@ -101,6 +103,7 @@ class ModelSetup:
     t_end: float
     output_interval: float
     width: float = 1.0
+    dt_max: float | None = None
     min_area: float = 1e-6
     max_velocity: float = 5.0
     mass_balance_tol: float = 1e-3
@@ -173,6 +176,8 @@ class DiagnosisRow:
         Cells where the friction limiter was active.
     n_deficit_limited
         Cells that dried mid-step, so infiltration was deficit-limited.
+    n_iterations
+        Inner iterations used by an implicit solver (zero for explicit solvers).
     """
 
     t: float
@@ -185,6 +190,7 @@ class DiagnosisRow:
     n_velocity_limited: int = 0
     n_friction_limited: int = 0
     n_deficit_limited: int = 0
+    n_iterations: int = 0
 
 
 @dataclass(slots=True)

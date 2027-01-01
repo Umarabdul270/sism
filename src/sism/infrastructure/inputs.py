@@ -51,31 +51,51 @@ class InputError(ValueError):
 
 
 def _read_key_value(path: Path) -> dict[str, str]:
-    """Read a two-column ``key,value`` CSV into a mapping of strings.
+    """Read a field sheet into a mapping of strings.
 
-    Parameters
-    ----------
-    path
-        File to read.
+    Two layouts are accepted so that a field book can be kept in either form:
 
-    Returns
-    -------
-    dict of str to str
-        Trimmed key/value pairs; blank lines and comment rows (``#``) are skipped.
+    * ``key,value`` rows, as used by the original loader; and
+    * a header row plus one data row, as used by the templates in ``input/``.
+
+    Blank lines and comment rows (``#``) are skipped. Empty cells in a wide
+    sheet are omitted rather than being mistaken for numeric zeroes. The
+    distinction is important: a missing optional parameter and a measured zero
+    are not interchangeable.
     """
     if not path.exists():
         raise InputError(f"missing input file: {path}")
-    out: dict[str, str] = {}
+    rows: list[list[str]] = []
     with path.open(newline="", encoding="utf-8") as handle:
         for row in csv.reader(handle):
             if not row or all(not cell.strip() for cell in row):
                 continue
-            key = row[0].strip()
-            if not key or key.startswith("#"):
+            if row[0].strip().startswith("#"):
                 continue
-            if len(row) < 2:
-                raise InputError(f"{path.name}: key {key!r} has no value")
-            out[key] = row[1].strip()
+            rows.append([cell.strip() for cell in row])
+    if not rows:
+        return {}
+
+    # A key/value sheet may have an explicit header. Wide field sheets have
+    # more than two columns and exactly one data row; silently treating their
+    # header as a key/value pair produced confusing errors such as trying to
+    # parse ``width_m`` as a length.
+    if [cell.lower() for cell in rows[0][:2]] == ["key", "value"]:
+        rows = rows[1:]
+    elif len(rows[0]) > 2:
+        if len(rows) != 2:
+            raise InputError(f"{path.name}: a wide field sheet needs one data row")
+        header, values = rows
+        if len(values) != len(header):
+            raise InputError(f"{path.name}: wide header and data row have different lengths")
+        return {key: value for key, value in zip(header, values, strict=True) if value}
+
+    out: dict[str, str] = {}
+    for row in rows:
+        if len(row) < 2:
+            raise InputError(f"{path.name}: key {row[0]!r} has no value")
+        if row[1]:
+            out[row[0]] = row[1]
     return out
 
 
@@ -177,6 +197,17 @@ def build_config_from_directory(directory: Path, name: str | None = None) -> Sim
     control = _read_key_value(directory / "control.csv")
     _times, discharges = read_inflow(directory / "inflow.csv")
 
+    # The thesis uses a and b for the Kostiakov coefficient and exponent,
+    # whereas the Python API uses k and a to avoid two names with the same
+    # meaning in different equations. Accept the thesis spelling at this
+    # boundary, while keeping the existing TOML/API contract unchanged.
+    if "b" in infiltration and "k" not in infiltration:
+        infiltration["k"] = infiltration.get("a", "")
+        infiltration["a"] = infiltration["b"]
+    if "is" in infiltration and "i_s" not in infiltration:
+        infiltration["i_s"] = infiltration["is"]
+    infiltration = {key: value for key, value in infiltration.items() if value}
+
     g_path = directory / "geometry.csv"
     i_path = directory / "infiltration.csv"
     b_path = directory / "boundary.csv"
@@ -199,7 +230,7 @@ def build_config_from_directory(directory: Path, name: str | None = None) -> Sim
         },
         "inflow": {
             "kind": _require(boundary, "upstream", b_path),
-            "q_in": max(discharges),
+            "q_in": _float(boundary, "q_in", b_path, max(discharges)),
         },
         "boundary": {
             "upstream": _require(boundary, "upstream", b_path),
@@ -211,7 +242,11 @@ def build_config_from_directory(directory: Path, name: str | None = None) -> Sim
             "cfl": _float(control, "cfl", c_path, 0.4),
             "t_end": _float(control, "t_end_s", c_path),
             "output_interval": _float(control, "output_interval_s", c_path, 300.0),
+            "dt_max": _float(control, "dt_max_s", c_path) if "dt_max_s" in control else None,
             "scheme": control.get("scheme", "ssp_rk2"),
+            "min_area": _float(control, "min_area_m2", c_path, 1e-6),
+            "max_velocity": _float(control, "max_velocity_m_s", c_path, 5.0),
+            "mass_balance_tol": _float(control, "mass_balance_tol", c_path, 1e-3),
         },
     }
 
@@ -220,11 +255,21 @@ def build_config_from_directory(directory: Path, name: str | None = None) -> Sim
         if key in geometry:
             payload["geometry"]["params"][key] = _float(geometry, key, g_path)
 
+    if infiltration.get("spatial_field"):
+        payload["infiltration"]["spatial_field"] = str(
+            (directory / infiltration["spatial_field"]).resolve()
+        )
+
     # Only the parameters the selected infiltration model needs.
     for key in ("k", "a", "i_s", "ks", "psi", "dtheta", "ss", "as_"):
         if key in infiltration:
             target = "as" if key == "as_" else key
             payload["infiltration"]["params"][target] = _float(infiltration, key, i_path)
+
+    if payload["inflow"]["kind"] == "cutback":
+        cutback_key = "cutback_time_s" if "cutback_time_s" in boundary else "cutback_time"
+        payload["inflow"]["cutback_time"] = _float(boundary, cutback_key, b_path)
+        payload["inflow"]["cutback_factor"] = _float(boundary, "cutback_factor", b_path)
 
     # The measured hydrograph is attached by path, so that the shape recorded in
     # ``inflow.csv`` survives validation and is what the solver actually sees. A

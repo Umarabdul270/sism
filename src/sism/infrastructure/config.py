@@ -223,6 +223,9 @@ class NumericalControls(BaseModel):
         reproduces the algorithm exactly as written in Sec. 3.10.4.
     output_interval
         Interval between stored snapshots [s].
+    dt_max
+        Optional maximum accepted time step [s]. Set to 1.0 to reproduce the
+        thesis control; ``None`` retains the solver's adaptive step control.
     min_area
         Dry-cell area floor [m^2]; Sec. 3.9.
     max_velocity
@@ -238,6 +241,7 @@ class NumericalControls(BaseModel):
     t_end: PositiveFloat
     scheme: Literal["euler", "ssp_rk2"] = "ssp_rk2"
     output_interval: PositiveFloat
+    dt_max: PositiveFloat | None = None
     min_area: PositiveFloat = 1e-6
     max_velocity: PositiveFloat = 5.0
     mass_balance_tol: UnitInterval = 1e-3

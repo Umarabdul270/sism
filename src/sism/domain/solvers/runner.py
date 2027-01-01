@@ -172,6 +172,8 @@ def run_event(
             min(next_output, setup.t_end),
         )
         dt = min(control.dt, setup.t_end - t)
+        if setup.dt_max is not None:
+            dt = min(dt, setup.dt_max)
         # The dry-start cap applies to the **first** step only. Leaving it in the
         # loop meant no step could ever exceed ``max_first_step`` (1 s), which
         # silently overrode every solver's own step control: the zero-inertia
@@ -287,6 +289,7 @@ def run_event(
                 n_velocity_limited=int(getattr(solver, "last_n_velocity_limited", 0)),
                 n_friction_limited=n_fric,
                 n_deficit_limited=n_deficit,
+                n_iterations=int(getattr(solver, "last_iterations", 0)),
             )
         )
 

@@ -7,7 +7,9 @@ translation here preserves ADR-01: the physics never imports the config.
 
 from __future__ import annotations
 
+import csv
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 
@@ -20,6 +22,7 @@ from sism.domain.boundary.base import (
 )
 from sism.domain.enums import DownstreamKind, FlowRegime, UpstreamKind
 from sism.domain.geometry.registry import build_section
+from sism.domain.infiltration.base import InfiltrationModel, SpatiallyVaryingInfiltration
 from sism.domain.infiltration.registry import build_infiltration
 from sism.domain.solvers.base import ModelSetup, Solver
 from sism.domain.solvers.full_hd import FullHydrodynamicSolver
@@ -117,6 +120,108 @@ def build_boundaries(cfg: SimulationConfig) -> tuple[BoundaryHandler, BoundaryHa
     return upstream, downstream
 
 
+def load_spatial_infiltration(
+    model: InfiltrationModel,
+    path: str | Path,
+    n_cells: int,
+    dx: float,
+    cell_positions: np.ndarray | None = None,
+) -> SpatiallyVaryingInfiltration:
+    """Load and validate a per-cell infiltration response table.
+
+    The CSV must contain a ``multiplier`` (or ``factor``) column and one of:
+
+    * ``cell``: zero-based computational cell index, with every cell present;
+    * ``x_m``: measured distance along the field, interpolated to cell centres;
+    * neither: rows are interpreted in computational-cell order.
+
+    Parameters
+    ----------
+    model
+        Homogeneous infiltration curve to wrap.
+    path
+        CSV containing the spatial response table.
+    n_cells, dx
+        Computational grid used to validate the table.
+    cell_positions
+        Cell-centre coordinates; defaults to ``(i + 0.5) * dx``.
+
+    Returns
+    -------
+    SpatiallyVaryingInfiltration
+        A model whose rate and cumulative curve are scaled per cell.
+    """
+    source = Path(path)
+    if not source.exists():
+        raise ValueError(f"spatial infiltration file does not exist: {source}")
+    with source.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        if reader.fieldnames is None:
+            raise ValueError(f"{source.name}: spatial infiltration CSV has no header")
+        header = {name.strip().lower(): name for name in reader.fieldnames}
+        factor_key = next(
+            (
+                header[name]
+                for name in ("multiplier", "factor", "infiltration_factor")
+                if name in header
+            ),
+            None,
+        )
+        if factor_key is None:
+            raise ValueError(f"{source.name}: expected a 'multiplier' or 'factor' column")
+        cell_key = next((header[name] for name in ("cell", "cell_index") if name in header), None)
+        x_key = next((header[name] for name in ("x_m", "position_m") if name in header), None)
+        rows = [row for row in reader if any((value or "").strip() for value in row.values())]
+    if not rows:
+        raise ValueError(f"{source.name}: spatial infiltration CSV has no data rows")
+
+    try:
+        measured = np.asarray([float(row[factor_key]) for row in rows], dtype=np.float64)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"{source.name}: every multiplier must be numeric") from exc
+    if not np.all(np.isfinite(measured)) or np.any(measured <= 0.0):
+        raise ValueError(f"{source.name}: multipliers must be finite and positive")
+
+    positions = (
+        np.asarray(cell_positions, dtype=np.float64)
+        if cell_positions is not None
+        else (np.arange(n_cells, dtype=np.float64) + 0.5) * dx
+    )
+    if positions.shape != (n_cells,):
+        raise ValueError("cell positions must contain one coordinate per computational cell")
+
+    if cell_key is not None:
+        try:
+            indices = np.asarray([int(row[cell_key]) for row in rows], dtype=int)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{source.name}: cell indices must be integers") from exc
+        if np.any(indices < 0) or np.any(indices >= n_cells):
+            raise ValueError(f"{source.name}: cell indices must be in 0..{n_cells - 1}")
+        if np.unique(indices).size != indices.size:
+            raise ValueError(f"{source.name}: duplicate cell indices")
+        if indices.size != n_cells:
+            raise ValueError(f"{source.name}: provide one multiplier for every cell")
+        factors = np.empty(n_cells, dtype=np.float64)
+        factors[indices] = measured
+    elif x_key is not None:
+        try:
+            x = np.asarray([float(row[x_key]) for row in rows], dtype=np.float64)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{source.name}: x_m values must be numeric") from exc
+        if not np.all(np.isfinite(x)) or np.any(np.diff(x) <= 0.0):
+            raise ValueError(f"{source.name}: x_m values must be finite and strictly increasing")
+        length = n_cells * dx
+        if x[0] < 0.0 or x[-1] > length:
+            raise ValueError(f"{source.name}: x_m values must lie within the field length")
+        factors = np.interp(positions, x, measured)
+    else:
+        if measured.size != n_cells:
+            raise ValueError(f"{source.name}: expected {n_cells} rows, got {measured.size}")
+        factors = measured
+
+    return SpatiallyVaryingInfiltration(model, factors, positions=positions)
+
+
 def build_setup(cfg: SimulationConfig) -> ModelSetup:
     """Return the domain-level setup for a validated configuration.
 
@@ -132,6 +237,13 @@ def build_setup(cfg: SimulationConfig) -> ModelSetup:
     """
     section = build_section(cfg.geometry.section, cfg.geometry.params, cfg.geometry.width)
     infiltration = build_infiltration(cfg.infiltration.kind, cfg.infiltration.params)
+    if cfg.infiltration.spatial_field is not None:
+        infiltration = load_spatial_infiltration(
+            infiltration,
+            cfg.infiltration.spatial_field,
+            cfg.n_cells,
+            cfg.numerics.dx,
+        )
     upstream, downstream = build_boundaries(cfg)
 
     return ModelSetup(
@@ -148,6 +260,7 @@ def build_setup(cfg: SimulationConfig) -> ModelSetup:
         cfl=cfg.numerics.cfl,
         t_end=cfg.numerics.t_end,
         output_interval=cfg.numerics.output_interval,
+        dt_max=cfg.numerics.dt_max,
         min_area=cfg.numerics.min_area,
         max_velocity=cfg.numerics.max_velocity,
         mass_balance_tol=cfg.numerics.mass_balance_tol,

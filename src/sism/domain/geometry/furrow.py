@@ -120,7 +120,7 @@ class TriangularSection(CrossSection):
     def first_moment(self, y: ArrayLike) -> FloatArray:
         """Return ``I1 = z y^3 / 3`` [m^3]."""
         yy = np.maximum(_as_array(y), 0.0)
-        return self._z * yy**3 / 3.0
+        return np.asarray(self._z * yy**3 / 3.0, dtype=np.float64)
 
     def depth(self, area: ArrayLike) -> FloatArray:
         """Return ``y = sqrt(A / z)`` [m] (closed form)."""
