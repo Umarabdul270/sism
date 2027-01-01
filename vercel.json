@@ -1,7 +1,10 @@
 {
+  "buildCommand": "python web/prepare_vercel_site.py",
+  "outputDirectory": "site/dist",
   "functions": {
-    "site/api/*.py": {
+    "api/*.py": {
       "includeFiles": "src/sism/**",
+      "excludeFiles": "site/**",
       "maxDuration": 60
     }
   },

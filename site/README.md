@@ -30,11 +30,13 @@ python web/build_site.py         # regenerates site/data/runs.json
 
 ## Vercel deployment
 
-Use the repository-root `vercel.json` with `site` as the project root and `.` as
-the output directory. Enable **Include files outside the root directory in the
-Build Step** so the functions can include the canonical `src/sism/**` package.
-The existing `/api/*` routes then serve the handlers in `site/api/*` directly;
-this keeps the web API and CLI on the same solver code.
+Use the **repository root** as the Vercel project root (leave Root Directory
+empty). The root `vercel.json` builds `site/dist` with only `index.html` and
+`data/`, includes the canonical `src/sism/**` package in each function, and
+exposes the handlers in the repository-root `api/*` directory at `/api/*`. This
+keeps the web API and CLI on the same solver code without publishing API or
+solver source files.
 
-Do not restore the legacy `site/vercel.json` or the `site/src/sism` import paths:
-that copy is not the canonical package and would omit current solver changes.
+Do not use `site` as the Vercel project root or restore the legacy
+`site/vercel.json` / `site/src/sism` import paths: that copy is not the canonical
+package and would omit current solver changes.

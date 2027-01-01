@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-_API_DIR = Path(__file__).resolve().parents[2] / "site" / "api"
+_API_DIR = Path(__file__).resolve().parents[2] / "api"
 _SPEC = importlib.util.spec_from_file_location("_sism_paths_for_tests", _API_DIR / "_sism_paths.py")
 assert _SPEC is not None and _SPEC.loader is not None
 _PATHS = importlib.util.module_from_spec(_SPEC)
@@ -25,7 +25,7 @@ def test_repository_layout_prefers_canonical_package(tmp_path: Path) -> None:
     _make_package(canonical)
     _make_package(legacy)
 
-    result = find_canonical_src(tmp_path / "site" / "api", tmp_path)
+    result = find_canonical_src(tmp_path / "api", tmp_path)
 
     assert result == canonical.resolve()
 
@@ -40,6 +40,8 @@ def test_vercel_function_root_layout(tmp_path: Path) -> None:
     assert result == canonical.resolve()
 
 
-def test_missing_canonical_package_fails_clearly(tmp_path: Path) -> None:
+def test_legacy_package_is_not_a_fallback(tmp_path: Path) -> None:
+    _make_package(tmp_path / "site" / "src")
+
     with pytest.raises(RuntimeError, match="Canonical SISM package not found"):
-        find_canonical_src(tmp_path / "site" / "api", tmp_path)
+        find_canonical_src(tmp_path / "api", tmp_path)

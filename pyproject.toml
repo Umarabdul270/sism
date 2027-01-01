@@ -142,7 +142,6 @@ convention = "numpy"
 # Vercel serverless handlers: class/method names follow Vercel's BaseHTTPRequestHandler
 # convention (class handler, do_POST) and imports follow sys.path bootstrapping.
 "api/**" = ["D", "E402", "E501", "N801", "N802"]
-"site/api/**" = ["D", "E402", "E501", "N801", "N802"]
 "web/**" = ["D", "E501"]
 "docs/**" = ["D"]
 "examples/**" = ["D"]
