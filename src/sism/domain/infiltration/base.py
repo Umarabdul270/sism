@@ -127,6 +127,7 @@ class SpatiallyVaryingInfiltration(InfiltrationModel):
         if not np.all(np.isfinite(f)) or np.any(f <= 0.0):
             raise ValueError("spatial infiltration factors must be finite and positive")
         self.factors: FloatArray = f.copy()
+        self.positions: FloatArray
         if positions is None:
             self.positions = np.arange(f.size, dtype=np.float64)
         else:

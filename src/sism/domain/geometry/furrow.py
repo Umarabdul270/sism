@@ -115,7 +115,7 @@ class TriangularSection(CrossSection):
     def wetted_perimeter(self, y: ArrayLike) -> FloatArray:
         """Return ``P = 2 y sqrt(1 + z^2)`` [m]."""
         yy = np.maximum(_as_array(y), 0.0)
-        return 2.0 * yy * float(np.sqrt(1.0 + self._z**2))
+        return np.asarray(2.0 * yy * float(np.sqrt(1.0 + self._z**2)), dtype=np.float64)
 
     def first_moment(self, y: ArrayLike) -> FloatArray:
         """Return ``I1 = z y^3 / 3`` [m^3]."""
@@ -125,7 +125,7 @@ class TriangularSection(CrossSection):
     def depth(self, area: ArrayLike) -> FloatArray:
         """Return ``y = sqrt(A / z)`` [m] (closed form)."""
         aa = np.maximum(_as_array(area), 0.0)
-        return np.sqrt(aa / self._z)
+        return np.asarray(np.sqrt(aa / self._z), dtype=np.float64)
 
 
 class PowerLawSection(CrossSection):
@@ -194,12 +194,15 @@ class PowerLawSection(CrossSection):
     def area(self, y: ArrayLike) -> FloatArray:
         """Return ``A = rho1 y^rho2 / rho2`` [m^2]."""
         yy = np.maximum(_as_array(y), 0.0)
-        return self._rho1 * yy**self._rho2 / self._rho2
+        return np.asarray(self._rho1 * yy**self._rho2 / self._rho2, dtype=np.float64)
 
     def first_moment(self, y: ArrayLike) -> FloatArray:
         """Return ``I1 = rho1 y^(rho2 + 1) / (rho2 (rho2 + 1))`` [m^3]."""
         yy = np.maximum(_as_array(y), 0.0)
-        return self._rho1 * yy ** (self._rho2 + 1.0) / (self._rho2 * (self._rho2 + 1.0))
+        return np.asarray(
+            self._rho1 * yy ** (self._rho2 + 1.0) / (self._rho2 * (self._rho2 + 1.0)),
+            dtype=np.float64,
+        )
 
     def wetted_perimeter(self, y: ArrayLike) -> FloatArray:
         """Return the wetted perimeter [m] by Gauss-Legendre quadrature.
@@ -224,7 +227,7 @@ class PowerLawSection(CrossSection):
     def depth(self, area: ArrayLike) -> FloatArray:
         """Return ``y = (rho2 A / rho1)^(1/rho2)`` [m] (closed form)."""
         aa = np.maximum(_as_array(area), 0.0)
-        return (self._rho2 * aa / self._rho1) ** (1.0 / self._rho2)
+        return np.asarray((self._rho2 * aa / self._rho1) ** (1.0 / self._rho2), dtype=np.float64)
 
 
 class ParabolicSection(PowerLawSection):
