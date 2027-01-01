@@ -1,0 +1,15 @@
+# Vercel discovers the nearest Python manifest from each API entrypoint.
+# Keep this serverless bundle limited to the imports used by the HTTP API.
+# The canonical solver package is supplied separately from src/sism.
+[project]
+name = "sism-vercel-api"
+version = "0.7.0"
+description = "Minimal runtime dependencies for the SISM Vercel API functions"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+  "numpy~=2.2",
+  "pydantic~=2.14",
+]
+
+[tool.uv]
+package = false

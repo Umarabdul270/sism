@@ -63,7 +63,7 @@ class RectangularSection(CrossSection):
 
     def area(self, y: ArrayLike) -> FloatArray:
         """Return ``A = B y`` [m^2]."""
-        return self._width * np.maximum(_as_array(y), 0.0)
+        return np.asarray(self._width * np.maximum(_as_array(y), 0.0), dtype=np.float64)
 
     def top_width(self, y: ArrayLike) -> FloatArray:
         """Return ``T = B`` [m], independent of depth."""
@@ -82,4 +82,4 @@ class RectangularSection(CrossSection):
 
     def depth(self, area: ArrayLike) -> FloatArray:
         """Return ``y = A / B`` [m] (closed form)."""
-        return np.maximum(_as_array(area), 0.0) / self._width
+        return np.asarray(np.maximum(_as_array(area), 0.0) / self._width, dtype=np.float64)

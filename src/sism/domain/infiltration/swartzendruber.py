@@ -95,7 +95,7 @@ class SwartzendruberModel(InfiltrationModel):
     def cumulative(self, t: ArrayLike) -> FloatArray:
         """Return ``Z(t) = K_s t + As S_s sqrt(t)`` [m]."""
         tt = _non_negative(t)
-        return self._ks * tt + self._as * self._ss * np.sqrt(tt)
+        return np.asarray(self._ks * tt + self._as * self._ss * np.sqrt(tt), dtype=np.float64)
 
     def inverse_cumulative(self, z: ArrayLike) -> FloatArray:
         """Return the time for cumulative infiltration ``z`` [s].

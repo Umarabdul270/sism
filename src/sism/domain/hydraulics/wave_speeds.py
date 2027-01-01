@@ -59,7 +59,7 @@ def celerity(hydraulic_depth: ArrayLike, g: float = GRAVITY) -> FloatArray:
         Gravitational acceleration [m/s^2].
     """
     d = np.maximum(np.asarray(hydraulic_depth, dtype=np.float64), 0.0)
-    return np.sqrt(g * d)
+    return np.asarray(np.sqrt(g * d), dtype=np.float64)
 
 
 def wave_speed(velocity: ArrayLike, hyd_depth: ArrayLike, g: float = GRAVITY) -> FloatArray:
@@ -74,7 +74,10 @@ def wave_speed(velocity: ArrayLike, hyd_depth: ArrayLike, g: float = GRAVITY) ->
     g
         Gravitational acceleration [m/s^2].
     """
-    return np.abs(np.asarray(velocity, dtype=np.float64)) + celerity(hyd_depth, g)
+    return np.asarray(
+        np.abs(np.asarray(velocity, dtype=np.float64)) + celerity(hyd_depth, g),
+        dtype=np.float64,
+    )
 
 
 def froude(velocity: ArrayLike, hyd_depth: ArrayLike, g: float = GRAVITY) -> FloatArray:

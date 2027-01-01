@@ -57,7 +57,8 @@ hdf5 = ["h5py~=3.16"]
 # Documentation build.
 docs = [
   "mkdocs~=1.6",
-  "mkdocs-material~=9.8",
+  "mkdocs-material~=9.8; python_version >= '3.11'",
+  "mkdocs-material~=9.7.6; python_version < '3.11'",
   "mkdocstrings[python]~=1.0",
 ]
 # Everything a developer needs: linters, type checks, test tooling.
@@ -108,7 +109,7 @@ extend-exclude = '\.venv|build|dist|runs|dashboard/data'
 line-length = 100
 target-version = "py310"
 src = ["src", "tests"]
-extend-exclude = [".venv", "build", "dist", "runs", "dashboard/data"]
+extend-exclude = [".venv", "build", "dist", "runs", "dashboard/data", "*.ipynb"]
 
 [tool.ruff.lint]
 select = [
@@ -142,7 +143,6 @@ convention = "numpy"
 # Vercel serverless handlers: class/method names follow Vercel's BaseHTTPRequestHandler
 # convention (class handler, do_POST) and imports follow sys.path bootstrapping.
 "api/**" = ["D", "E402", "E501", "N801", "N802"]
-"site/api/**" = ["D", "E402", "E501", "N801", "N802"]
 "web/**" = ["D", "E501"]
 "docs/**" = ["D"]
 "examples/**" = ["D"]

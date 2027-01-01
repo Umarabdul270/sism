@@ -7,26 +7,19 @@ HTTP layer thin: validate input, call the model, shape JSON.
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any
 
-# Make the local package importable on Vercel (repo root layout) and locally.
 _HERE = Path(__file__).resolve().parent
-_ROOT = _HERE.parent
-_candidates = [
-    _ROOT / "src",
-    _HERE / "src",
-    _HERE / "_src",
-    _ROOT,
-    Path(os.getcwd()) / "src",
-    Path(os.getcwd()),
-]
-for _p in _candidates:
-    sp = str(_p)
-    if sp not in sys.path:
-        sys.path.insert(0, sp)
+from _sism_paths import find_canonical_src
+
+# Use the canonical package in both the repository and Vercel bundle layouts.
+_CANONICAL_SRC = find_canonical_src(_HERE, Path.cwd())
+if str(_CANONICAL_SRC) not in sys.path:
+    sys.path.insert(0, str(_CANONICAL_SRC))
+if str(_HERE) not in sys.path:
+    sys.path.append(str(_HERE))
 
 import numpy as np
 from pydantic import ValidationError
@@ -218,6 +211,7 @@ def result_to_json(result: Any, cfg: SimulationConfig) -> dict[str, Any]:
             "n_velocity_limited": r.n_velocity_limited,
             "n_friction_limited": r.n_friction_limited,
             "n_deficit_limited": r.n_deficit_limited,
+            "n_iterations": int(r.n_iterations),
         }
         for r in diag
     ]
@@ -240,6 +234,8 @@ def result_to_json(result: Any, cfg: SimulationConfig) -> dict[str, Any]:
             "t_end_s": cfg.numerics.t_end,
             "cutoff_time_s": cfg.boundary.cutoff_time,
             "output_interval_s": cfg.numerics.output_interval,
+            "dt_max_s": cfg.numerics.dt_max,
+            "max_velocity_m_s": cfg.numerics.max_velocity,
         },
         "times_s": [round(t, 6) for t in times],
         "x_m": _series(x),
