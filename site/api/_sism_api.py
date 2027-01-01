@@ -11,15 +11,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Deploy from the repository root so the web API and CLI use the same package.
 _HERE = Path(__file__).resolve().parent
-_REPO_ROOT = _HERE.parent.parent
-_CANONICAL_SRC = _REPO_ROOT / "src"
-if not _CANONICAL_SRC.is_dir():
-    raise RuntimeError(
-        f"Canonical SISM package not found at {_CANONICAL_SRC}; "
-        "deploy the web API from the repository root."
-    )
+from _sism_paths import find_canonical_src
+
+# Use the canonical package in both the repository and Vercel bundle layouts.
+_CANONICAL_SRC = find_canonical_src(_HERE, Path.cwd())
 if str(_CANONICAL_SRC) not in sys.path:
     sys.path.insert(0, str(_CANONICAL_SRC))
 if str(_HERE) not in sys.path:
