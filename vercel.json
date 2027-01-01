@@ -5,12 +5,6 @@
       "maxDuration": 60
     }
   },
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/site/api/$1"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
