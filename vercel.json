@@ -1,10 +1,16 @@
 {
   "functions": {
-    "api/*.py": {
+    "site/api/*.py": {
       "includeFiles": "src/sism/**",
       "maxDuration": 60
     }
   },
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/site/api/$1"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
