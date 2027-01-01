@@ -23,12 +23,15 @@ Developed as the computational component of a PhD thesis:
 | Simplified formulations (kinematic, volume balance) | S4 | ✅ complete |
 | Zero-inertia solver (draining furrow) | S4.1 | ⚠️ partial |
 | I/O contracts, performance metrics, `sism run` | S5 | ✅ complete |
-| Field data, calibration, validation | S6 | ⬜ |
-| Sweeps, sensitivity, documentation | S7 | ⬜ |
+| Field data, calibration, validation | S6 | ⚠️ computational workflows added; field validation pending |
+| Sweeps, sensitivity, documentation | S7 | ⚠️ sweeps, sensitivity and optimization added; uncertainty/field studies pending |
 | Hardening and `v1.0.0-thesis` release | S8 | ⬜ |
 
 See [`docs/SIRM_SOFTWARE_DEVELOPMENT_PLAN.md`](docs/SIRM_SOFTWARE_DEVELOPMENT_PLAN.md)
-for the full architecture and roadmap.
+for the full architecture and roadmap, and
+[`docs/research_proposal_assessment.md`](docs/research_proposal_assessment.md)
+for the Drive-document requirements matrix, remediation, verification, and remaining
+field-data limitations.
 
 ## Install
 
@@ -87,9 +90,16 @@ stalls on a level basin** (see the CHANGELOG); both are the first item of S4.1.
 - **Provenance manifest** — code version, library versions, git commit and a stable
   SHA-256 config digest, so that any reported result is reproducible.
 - **Field-data I/O** (`sism.infrastructure.inputs`) — the five input files of
-  thesis Sec. 3.3.3, either as `key,value` sheets plus a `time_s,q_m3s`
-  hydrograph, or as a single TOML scenario. Missing keys, stray units,
-  non-monotonic times and negative discharges are named, not defaulted.
+  thesis Sec. 3.3.3, as `key,value` sheets or the shipped wide CSV layout, plus a
+  `time_s,q_m3s` hydrograph, or as a single TOML scenario. Missing keys, stray
+  units, non-monotonic times and negative discharges are named, not defaulted.
+- **Spatial infiltration** — an optional per-cell response table is loaded and
+  applied by the cell-based solvers and integrated by the volume-balance solver.
+- **Research workflows** — bounded infiltration and advance/recession calibration,
+  R²/RMSE/AIC model ranking, factorial scenario sweeps, OAT sensitivity, optional
+  parallel execution, and bounded scenario optimization are available from
+  `sism.application`. Actual field calibration and independent validation still
+  require the IAR measurements; see `docs/research_proposal_assessment.md`.
 - **Output contract** (`sism.application.outputs`) — eight files
   (`advance_recession`, `depth_profiles`, `infiltration_profiles`,
   `performance`, `error_metrics`, `diagnostic`, `mass_ledger`,

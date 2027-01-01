@@ -362,7 +362,16 @@ class VolumeBalanceSolver:
         xi = 0.5 * (nodes + 1.0)
         w = 0.5 * weights
         tau = np.maximum(t * (1.0 - xi), 0.0)
-        z = np.asarray(setup.infiltration.cumulative(tau), dtype=np.float64)
+        if hasattr(setup.infiltration, "cumulative_along"):
+            # The quadrature coordinate is distance behind the advancing front;
+            # pair it with the same opportunity time so a spatial soil field is
+            # integrated, not averaged into a misleading single multiplier.
+            z = np.asarray(
+                setup.infiltration.cumulative_along(xi * x_f, tau),
+                dtype=np.float64,
+            )
+        else:
+            z = np.asarray(setup.infiltration.cumulative(tau), dtype=np.float64)
         infiltrated = float(np.sum(w * z)) * perimeter * x_f
         return storage, infiltrated
 

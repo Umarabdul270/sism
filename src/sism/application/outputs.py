@@ -77,6 +77,7 @@ DIAGNOSTIC_COLUMNS = (
     "n_velocity_limited",
     "n_friction_limited",
     "n_deficit_limited",
+    "n_iterations",
 )
 
 LEDGER_COLUMNS = (
@@ -224,6 +225,7 @@ def write_diagnostic(result: SimulationResult, directory: Path) -> Path:
             row.n_velocity_limited,
             row.n_friction_limited,
             row.n_deficit_limited,
+            row.n_iterations,
         )
         for row in result.diagnostics
     ]

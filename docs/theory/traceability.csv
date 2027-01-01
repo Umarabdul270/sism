@@ -40,3 +40,8 @@ Sec 3.3.3,Five field-data input files,infrastructure/inputs.py,tests/unit/test_i
 Sec 3.3.3,Eight output files (long format),application/outputs.py,tests/unit/test_io_layer.py,complete
 Sec 3.3.3,Observed advance/recession scoring,application/observed.py,tests/unit/test_io_layer.py,complete
 Sec 3.3.3,Run provenance manifest + config digest,infrastructure/manifest.py,tests/unit/test_manifest.py,complete
+Sec 1.5.2,Cell-specific infiltration response multipliers,domain/infiltration/base.py + application/setup.py,colab/SISM_Colab.ipynb proposal checks,implemented
+Sec 3.6.5,Bounded infiltration parameter estimation + R2/RMSE/AIC,application/observed.py,colab/SISM_Colab.ipynb synthetic calibration,implemented; field data required
+Sec 2.8,Hydraulic calibration against observed advance/recession,application/runner.py,colab/SISM_Colab.ipynb contract checks,implemented; independent field validation required
+Sec 2.9,Factorial scenarios + OAT sensitivity + bounded optimization,application/runner.py,colab/SISM_Colab.ipynb optional scenario study,implemented; global uncertainty analysis not implemented
+Sec 3.10.5,Implicit solver iteration diagnostics,domain/solvers/base.py + application/outputs.py,colab/SISM_Colab.ipynb contract checks,implemented

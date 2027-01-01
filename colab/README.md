@@ -2,9 +2,10 @@
 
 [`SISM_Colab.ipynb`](SISM_Colab.ipynb) is a ready-to-run Colab version of the
 full SISM Python project. It contains executable notebook cells for all **50
-Python files** from `src/sism`, plus the empty `py.typed` marker (**51 files
-total**). The source runs in memory; the notebook does not clone the repository,
-install SISM, or create SISM `.py` files.
+Python files** from the canonical root `src/sism`, plus the empty `py.typed`
+marker (**51 files total**). The source runs in memory; the notebook does not
+clone the repository, install SISM, create SISM `.py` files, or use the legacy
+`site/src/sism` copy.
 
 ## Open the notebook
 
@@ -39,6 +40,10 @@ in the notebook itself, so no `REPO_REF` setting is needed.
   export.
 - An embedded TOML example, depth/advance/recession plots, and CSV/JSON
   provenance output.
+- A research-proposal alignment section with executable contract checks for the
+  Drive document, calibration, spatial infiltration, scenario APIs, and the
+  field-input templates. See `../docs/research_proposal_assessment.md` for the
+  requirements matrix and the limitations that still require field data.
 
 Optional cells for formulation comparison, custom TOML upload, the original CLI
 example, and an in-memory smoke check are disabled by default so **Run all**
